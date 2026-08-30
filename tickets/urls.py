@@ -6,7 +6,7 @@ app_name = "tickets"
 
 urlpatterns = [
 
-    path("", tickets_list_view, name="list"),
+    path("", tickets_list_view, name="tickets_list"),
     path("create/", create_ticket_view, name='create_ticket')
     
 ]

@@ -17,7 +17,7 @@ def create_ticket_view(request):
             user_ticket = form.save(commit=False)
             user_ticket.user = request.user
             user_ticket.save()
-            return redirect('tickets:tickets')
+            return redirect('tickets:tickets_list')
 
     form = TicketForms()
 
