@@ -1,9 +1,12 @@
 from django.urls import path
 
+from .views import (tickets_list_view, create_ticket_view)
+
 app_name = "tickets"
 
 urlpatterns = [
 
-    path("", views.tickets_list, name="list")
+    path("", tickets_list_view, name="list"),
+    path("create/", create_ticket_view, name='create_ticket')
     
 ]
