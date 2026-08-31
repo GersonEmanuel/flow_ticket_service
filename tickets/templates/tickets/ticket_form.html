@@ -1,0 +1,15 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Novo Chamado{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <h1>Novo Chamado</h1>
+
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn">Salvar</button>
+    </form>
+  </div>
+{% endblock %}

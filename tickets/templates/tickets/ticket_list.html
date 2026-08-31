@@ -1,0 +1,31 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Lista de Chamados{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <h1>Lista de Chamados</h1>
+    <a class="btn" href="{% url 'tickets:create_ticket' %}">Criar novo chamado</a>
+
+    {% if tickets %}
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Descrição</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ticket in tickets %}
+            <tr>
+              <td>{{ ticket.nome }}</td>
+              <td>{{ ticket.descricao }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>Não há chamados cadastrados.</p>
+    {% endif %}
+  </div>
+{% endblock %}

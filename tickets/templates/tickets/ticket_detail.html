@@ -1,0 +1,11 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Detalhes do Chamado{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <h1>{{ ticket.nome }}</h1>
+    <p><strong>Descrição:</strong> {{ ticket.descricao }}</p>
+    <p><strong>Usuário:</strong> {{ ticket.user }}</p>
+  </div>
+{% endblock %}
