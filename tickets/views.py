@@ -1,13 +1,12 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import redirect, render
 
-from .models import Ticket
 from .forms import TicketForms
+from .models import Ticket
 
-# Create your views here.
 
 def ticket_list(request):
     tickets = Ticket.objects.all()
-    return render(request, "tickets/ticket_list", tickets)
+    return render(request, "tickets/ticket_list.html", {"tickets": tickets})
 
 
 def create_ticket_view(request):
@@ -17,9 +16,9 @@ def create_ticket_view(request):
             user_ticket = form.save(commit=False)
             user_ticket.user = request.user
             user_ticket.save()
-            return redirect('tickets:tickets_list')
+            return redirect("tickets:tickets_list")
+    else:
+        form = TicketForms()
 
-    form = TicketForms()
+    return render(request, "tickets/ticket_form.html", {"form": form})
 
-    return render(request, 'tickets/ticket_list', form)
-        
