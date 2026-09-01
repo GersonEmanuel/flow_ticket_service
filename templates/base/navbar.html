@@ -6,10 +6,9 @@
 
     <div class="nav-auth">
       {% if request.user.is_authenticated %}
-        <form method="post" action="{% url 'account_logout' %}">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-small">Sair</button>
-        </form>
+
+          <a href="{% url 'account_logout' %}" class="btn btn-small">Sair</a>
+
       {% else %}
         <a href="{% url 'account_login' %}" class="btn btn-small">Entrar</a>
       {% endif %}
