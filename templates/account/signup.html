@@ -1,0 +1,39 @@
+{% extends 'base/base.html' %}
+{% load socialaccount %}
+
+{% block title %}Cadastro{% endblock %}
+
+{% block content %}
+  <div class="card auth-card">
+    <h1>Crie sua conta</h1>
+
+    <form method="post" action="{% url 'account_signup' %}">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {{ form.as_p }}
+
+      {% if redirect_field_value %}
+        <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
+      {% endif %}
+
+      <button type="submit" class="btn">Cadastrar</button>
+    </form>
+
+    {% if socialaccount_providers %}
+      <div class="auth-divider">
+        <span>ou cadastre-se com</span>
+      </div>
+
+      {% for provider in socialaccount_providers %}
+        {% if provider.id == "google" %}
+          <a href="{% provider_login_url 'google' process='login' %}" class="btn btn-google">Continuar com Google</a>
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+
+    <p>
+      Já possui uma conta?
+      <a href="{% url 'account_login' %}">Entrar</a>
+    </p>
+  </div>
+{% endblock %}

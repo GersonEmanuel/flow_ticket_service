@@ -1,0 +1,15 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Sair{% endblock %}
+
+{% block content %}
+  <div class="card auth-card">
+    <h1>Sair</h1>
+    <p>Tem certeza que deseja sair da sua conta?</p>
+
+    <form method="post" action="{% url 'account_logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn">Confirmar saída</button>
+    </form>
+  </div>
+{% endblock %}
