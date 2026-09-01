@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 import os
 from pathlib import Path
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,6 +21,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
+load_dotenv()  # Load environment variables from .env file
+
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = 'django-insecure-=-b=&7=k67pe1h(677y()rja#_c@dy+$k@nraw0q=o9mron(9x'
 
@@ -27,6 +30,15 @@ SECRET_KEY = 'django-insecure-=-b=&7=k67pe1h(677y()rja#_c@dy+$k@nraw0q=o9mron(9x
 DEBUG = True
 
 ALLOWED_HOSTS = []
+
+
+import os
+
+
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'allauth.account.auth_backends.AuthenticationBackend',
+]
 
 
 # Application definition
@@ -38,16 +50,16 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-
-    "tickets",
-
     'django.contrib.sites',
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
     
-    # Google Provider
     'allauth.socialaccount.providers.google',
+
+    "tickets",
+
+
 ]
 
 SITE_ID = 1
@@ -59,8 +71,8 @@ LOGOUT_REDIRECT_URL = '/'
 SOCIALACCOUNT_PROVIDERS = {
     'google': {
         'APP': {
-            'client_id': os.environ.get('GOOGLE_CLIENT_ID', 'your-actual-client-id'),
-            'secret': os.environ.get('GOOGLE_SECRET_KEY', 'your-actual-client-secret'),
+            'client_id': os.getenv('GOOGLE_CLIENT_ID', ''),
+            'secret': os.getenv('GOOGLE_SECRET_KEY', ''),
             'key': ''
         },
         'SCOPE': [
@@ -81,6 +93,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'allauth.account.middleware.AccountMiddleware',
 ]
 
 ROOT_URLCONF = 'ticket_service.urls'
