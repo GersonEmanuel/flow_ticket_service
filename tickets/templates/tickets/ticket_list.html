@@ -20,8 +20,8 @@
         <tbody>
           {% for ticket in tickets %}
             <tr>
-              <td>{{ ticket.nome }}</td>
-              <td>{{ ticket.descricao }}</td>
+              <td><a href="">{{ ticket.nome }}</a></td>
+              <td>{{ ticket.descricao|truncatechars:40 }}</td>
               <td>{{ ticket.user }}</td>
             </tr>
           {% endfor %}
