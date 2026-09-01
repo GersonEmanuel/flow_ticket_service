@@ -5,7 +5,9 @@
 {% block content %}
   <div class="card">
     <h1>Lista de Chamados</h1>
+  {% if request.user_is_superuser%}
     <a class="btn" href="{% url 'tickets:create_ticket' %}">Criar novo chamado</a>
+  {% endif %}
 
     {% if tickets %}
       <table>
@@ -13,13 +15,16 @@
           <tr>
             <th>Nome</th>
             <th>Descrição</th>
+            <th>Usuário</th>
+            <th>Categoria</th>
           </tr>
         </thead>
         <tbody>
           {% for ticket in tickets %}
             <tr>
-              <td>{{ ticket.nome }}</td>
-              <td>{{ ticket.descricao }}</td>
+              <td><a href="">{{ ticket.nome }}</a></td>
+              <td>{{ ticket.descricao|truncatechars:40 }}</td>
+              <td>{{ ticket.user }}</td>
             </tr>
           {% endfor %}
         </tbody>
