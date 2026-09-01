@@ -11,7 +11,6 @@ class TicketForms(forms.ModelForm):
     )
     label = forms.ChoiceField(
         choices=Ticket.TICKET_TYPE_CHOICES,
-        verbose_name="Tipo de chamado",
         initial="Outros"
     )
 

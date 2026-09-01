@@ -25,6 +25,7 @@
               <td><a href="">{{ ticket.nome }}</a></td>
               <td>{{ ticket.descricao|truncatechars:40 }}</td>
               <td>{{ ticket.user }}</td>
+              <td>{{ ticket.label }}</td>
             </tr>
           {% endfor %}
         </tbody>
