@@ -5,7 +5,9 @@
 {% block content %}
   <div class="card">
     <h1>Lista de Chamados</h1>
+  {% if request.user_is_superuser%}
     <a class="btn" href="{% url 'tickets:create_ticket' %}">Criar novo chamado</a>
+  {% endif %}
 
     {% if tickets %}
       <table>
