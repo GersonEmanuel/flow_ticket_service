@@ -13,6 +13,8 @@
           <tr>
             <th>Nome</th>
             <th>Descrição</th>
+            <th>Usuário</th>
+            <th>Categoria</th>
           </tr>
         </thead>
         <tbody>
@@ -20,6 +22,7 @@
             <tr>
               <td>{{ ticket.nome }}</td>
               <td>{{ ticket.descricao }}</td>
+              <td>{{ ticket.user }}</td>
             </tr>
           {% endfor %}
         </tbody>
