@@ -20,4 +20,4 @@ class Profile(models.Model):
         return self.user.username
 
     def get_absolute_url(self):
-        return reverse("profile_detail", kwargs={"pk": self.pk})
+        return reverse("accounts:profile_detail", kwargs={"pk": self.pk})

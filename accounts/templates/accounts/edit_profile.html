@@ -1,0 +1,49 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Editar perfil{% endblock %}
+
+{% block content %}
+  <section class="profile-page" aria-labelledby="edit-profile-title">
+    <div class="profile-form-header">
+      <p class="eyebrow">Configurações da conta</p>
+      <h1 id="edit-profile-title">Editar perfil</h1>
+      <p>Atualize seus dados para facilitar o atendimento dos chamados.</p>
+    </div>
+
+    <form method="post" class="profile-form profile-panel">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="profile-form-grid">
+        <div class="profile-field profile-field-wide">
+          <label for="{{ form.location.id_for_label }}">Localização</label>
+          {{ form.location }}
+          {{ form.location.errors }}
+        </div>
+        <div class="profile-field">
+          <label for="{{ form.area.id_for_label }}">Área</label>
+          {{ form.area }}
+          {{ form.area.errors }}
+        </div>
+        <div class="profile-field">
+          <label for="{{ form.lote.id_for_label }}">Lote</label>
+          {{ form.lote }}
+          {{ form.lote.errors }}
+        </div>
+        <div class="profile-field">
+          <label for="{{ form.andar.id_for_label }}">Andar</label>
+          {{ form.andar }}
+          {{ form.andar.errors }}
+        </div>
+      </div>
+
+      <div class="profile-form-actions">
+        <a href="{% url 'accounts:profile_detail' pk=profile.pk %}" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn">Salvar alterações</button>
+      </div>
+    </form>
+  </section>
+{% endblock %}

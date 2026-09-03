@@ -19,6 +19,10 @@
       </div>
     </div>
 
+    <div class="profile-actions">
+      <a href="{% url 'accounts:edit_profile' pk=profile.pk %}" class="btn">Editar perfil</a>
+    </div>
+
     <div class="profile-layout">
       <section class="profile-panel profile-panel-primary" aria-labelledby="contact-title">
         <div class="panel-heading">
