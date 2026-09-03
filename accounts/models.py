@@ -11,10 +11,9 @@ class Profile(models.Model):
         user_model, on_delete=models.CASCADE, related_name="profile"
     )
     location = models.CharField(max_length=30, blank=True)
-    lote = models.IntegerField(max_length=10, blank=True)
+    lote = models.IntegerField(blank=True, null=True)
     area = models.CharField(max_length=30, blank=True)
-    andar = models.IntegerField(max_length=10, blank=True)
-
+    andar = models.IntegerField(blank=True, null=True)
 
 
     def __str__(self):
