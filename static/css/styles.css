@@ -4,9 +4,17 @@
 
 body {
   margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   font-family: Arial, sans-serif;
   background: #f4f7fb;
   color: #1f2937;
+}
+
+main.container {
+  width: 100%;
+  flex: 1;
 }
 
 .container {
@@ -22,10 +30,14 @@ nav {
 }
 
 nav .container {
+  width: 100%;
+  max-width: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
+  padding-right: clamp(16px, 4vw, 48px);
+  padding-left: clamp(16px, 4vw, 48px);
   padding-top: 0;
   padding-bottom: 0;
 }
@@ -56,6 +68,25 @@ nav a {
 .nav-auth button {
   border: none;
   cursor: pointer;
+}
+
+.profile-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: #f59e0b;
+  color: #172554;
+  font-size: 0.8rem;
+  transition: transform 160ms ease, background 160ms ease;
+}
+
+.profile-icon:hover {
+  background: #fbbf24;
+  color: #172554;
+  transform: translateY(-1px);
 }
 
 .card {
@@ -168,9 +199,13 @@ th, td {
 footer {
   background: #e5e7eb;
   color: #374151;
-  text-align: center;
-  padding: 18px 0;
+  padding: 18px clamp(16px, 4vw, 48px);
   margin-top: 32px;
+}
+
+footer > div {
+  width: 100%;
+  text-align: right;
 }
 
 .profile-page {

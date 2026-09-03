@@ -6,9 +6,15 @@ from .forms import ProfileForm
 
 # Create your views here.
 
+@login_required
 def profile_detail(request, pk):
     profile = get_object_or_404(Profile, pk=pk)
     return render(request, "accounts/profile_detail.html", {"profile": profile})
+
+@login_required
+def my_profile(request):
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    return redirect("accounts:profile_detail", pk=profile.pk)
 
 @login_required
 def edit_profile(request, pk):
