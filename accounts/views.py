@@ -12,12 +12,12 @@ def profile_detail(request, pk):
 
 @login_required
 def edit_profile(request, pk):
-    profile = get_object_or_404(Profile, pk=pk, user=request.user)
+    profile = get_object_or_404(Profile, pk=pk)
     if request.method == "POST":
         form = ProfileForm(request.POST, instance=profile)
         if form.is_valid():
             profile = form.save()
-            return redirect("accounts:profile_detail", pk=profile.pk)
+            return redirect(profile.get_absolute_url())
     else:
         form = ProfileForm(instance=profile)
 
