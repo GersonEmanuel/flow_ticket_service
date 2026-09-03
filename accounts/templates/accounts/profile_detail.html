@@ -1,0 +1,75 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Perfil de {{ profile.user.get_full_name|default:profile.user.username }}{% endblock %}
+
+{% block content %}
+  <section class="profile-page" aria-labelledby="profile-title">
+    <div class="profile-hero">
+      <div class="profile-avatar" aria-hidden="true">
+        {{ profile.user.username|first|upper }}
+      </div>
+      <div class="profile-heading">
+        <p class="eyebrow">Perfil do morador</p>
+        <h1 id="profile-title">{{ profile.user.get_full_name|default:profile.user.username }}</h1>
+        <p class="profile-handle">@{{ profile.user.username }}</p>
+      </div>
+      <div class="profile-status">
+        <span class="status-dot"></span>
+        Conta ativa
+      </div>
+    </div>
+
+    <div class="profile-layout">
+      <section class="profile-panel profile-panel-primary" aria-labelledby="contact-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Dados de contato</p>
+            <h2 id="contact-title">Como encontrar você</h2>
+          </div>
+          <span class="panel-mark" aria-hidden="true">@</span>
+        </div>
+
+        <dl class="profile-details">
+          <div class="detail-item">
+            <dt>E-mail</dt>
+            <dd>{{ profile.user.email|default:'Não informado' }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Localização</dt>
+            <dd>{{ profile.location|default:'Não informado' }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="profile-panel" aria-labelledby="property-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Unidade residencial</p>
+            <h2 id="property-title">Detalhes do imóvel</h2>
+          </div>
+          <span class="panel-mark" aria-hidden="true">⌂</span>
+        </div>
+
+        <dl class="profile-details property-details">
+          <div class="detail-item">
+            <dt>Área</dt>
+            <dd>{{ profile.area|default:'Não informado' }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Lote</dt>
+            <dd>{{ profile.lote|default:'Não informado' }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Andar</dt>
+            <dd>{{ profile.andar|default:'Não informado' }}</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+
+    <div class="profile-footer">
+      <p>Use seus dados cadastrados ao abrir um chamado para agilizar o atendimento.</p>
+      <a href="{% url 'tickets:tickets_list' %}" class="btn">Ver meus chamados</a>
+    </div>
+  </section>
+{% endblock %}
