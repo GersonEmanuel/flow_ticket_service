@@ -1,0 +1,229 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Fila de Atendimento (Admin) | Ticket Service{% endblock %}
+
+{% block content %}
+<div class="admin-dashboard">
+  <!-- Page Header -->
+  <div class="card header-card">
+    <div class="card-header-actions">
+      <div>
+        <span class="eyebrow">Painel do Administrador</span>
+        <h1>Fila de Resolução de Chamados</h1>
+        <p class="section-subtitle">Triagem, atendimento e resolução operacional de chamados</p>
+      </div>
+      <div>
+        <a href="{% url 'tickets:create_ticket' %}" class="btn btn-secondary">+ Abrir Chamado</a>
+      </div>
+    </div>
+
+    <!-- Summary Metrics -->
+    <div class="metrics-grid">
+      <div class="metric-card {% if current_queue == 'actionable' %}metric-active{% endif %}">
+        <span class="metric-label">Fila de Ação (Abertos)</span>
+        <span class="metric-value text-primary">{{ metrics.actionable }}</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Pendentes</span>
+        <span class="metric-value text-warning">{{ metrics.pending }}</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Em Andamento</span>
+        <span class="metric-value text-info">{{ metrics.in_progress }}</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Resolvidos</span>
+        <span class="metric-value text-success">{{ metrics.resolved }}</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Fechados</span>
+        <span class="metric-value text-muted">{{ metrics.closed }}</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Total Geral</span>
+        <span class="metric-value">{{ metrics.total }}</span>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="card filter-card">
+    <div class="queue-nav-tabs">
+      <a href="?queue=actionable" class="tab-pill {% if current_queue == 'actionable' %}active{% endif %}">
+        ⚡ Fila de Ação (Abertos & Em Andamento)
+      </a>
+      <a href="?queue=all" class="tab-pill {% if current_queue == 'all' %}active{% endif %}">
+        Todos os Chamados
+      </a>
+      <a href="?queue=resolved" class="tab-pill {% if current_queue == 'resolved' %}active{% endif %}">
+        Resolvidos
+      </a>
+      <a href="?queue=closed" class="tab-pill {% if current_queue == 'closed' %}active{% endif %}">
+        Fechados
+      </a>
+    </div>
+
+    <form method="get" class="filter-form">
+      <input type="hidden" name="queue" value="{{ current_queue }}">
+
+      <div class="filter-row">
+        <div class="filter-field search-field">
+          <label for="id_q">Busca textual</label>
+          <input
+            type="text"
+            name="q"
+            id="id_q"
+            placeholder="Buscar por título, motivo, morador ou email..."
+            value="{{ request.GET.q|default:'' }}"
+          >
+        </div>
+
+        <div class="filter-field">
+          <label for="id_status">Status</label>
+          <select name="status" id="id_status">
+            <option value="">Todos os status</option>
+            <option value="PENDING" {% if request.GET.status == 'PENDING' %}selected{% endif %}>Pendente</option>
+            <option value="IN_PROGRESS" {% if request.GET.status == 'IN_PROGRESS' %}selected{% endif %}>Em Andamento</option>
+            <option value="RESOLVED" {% if request.GET.status == 'RESOLVED' %}selected{% endif %}>Resolvido</option>
+            <option value="CLOSED" {% if request.GET.status == 'CLOSED' %}selected{% endif %}>Fechado</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="id_priority">Prioridade</label>
+          <select name="priority" id="id_priority">
+            <option value="">Todas as prioridades</option>
+            <option value="URGENT" {% if request.GET.priority == 'URGENT' %}selected{% endif %}>Urgente</option>
+            <option value="HIGH" {% if request.GET.priority == 'HIGH' %}selected{% endif %}>Alta</option>
+            <option value="MEDIUM" {% if request.GET.priority == 'MEDIUM' %}selected{% endif %}>Média</option>
+            <option value="LOW" {% if request.GET.priority == 'LOW' %}selected{% endif %}>Baixa</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="id_label">Categoria</label>
+          <select name="label" id="id_label">
+            <option value="">Todas as categorias</option>
+            <option value="Infraestrutura" {% if request.GET.label == 'Infraestrutura' %}selected{% endif %}>Infraestrutura</option>
+            <option value="Sistema" {% if request.GET.label == 'Sistema' %}selected{% endif %}>Sistema</option>
+            <option value="Outros" {% if request.GET.label == 'Outros' %}selected{% endif %}>Outros</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="id_ordering">Ordenação</label>
+          <select name="ordering" id="id_ordering">
+            <option value="-created_at" {% if ordering == '-created_at' %}selected{% endif %}>Mais recentes</option>
+            <option value="created_at" {% if ordering == 'created_at' %}selected{% endif %}>Mais antigos</option>
+            <option value="-priority" {% if ordering == '-priority' %}selected{% endif %}>Prioridade alta</option>
+            <option value="status" {% if ordering == 'status' %}selected{% endif %}>Por status</option>
+            <option value="nome" {% if ordering == 'nome' %}selected{% endif %}>Nome (A-Z)</option>
+          </select>
+        </div>
+
+        <div class="filter-actions">
+          <button type="submit" class="btn btn-filter">Filtrar</button>
+          <a href="{% url 'tickets:admin_ticket_queue' %}" class="btn btn-secondary btn-clear">Limpar</a>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Queue Table -->
+  <div class="card table-card">
+    <div class="table-header-info">
+      <h2>Chamados na fila ({{ paginator.count }})</h2>
+      <span class="text-muted">Página {{ page_obj.number }} de {{ paginator.num_pages|default:1 }}</span>
+    </div>
+
+    {% if tickets %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Chamado</th>
+              <th>Solicitante</th>
+              <th>Categoria</th>
+              <th>Prioridade</th>
+              <th>Status</th>
+              <th>Criado em</th>
+              <th class="text-right">Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ticket in tickets %}
+              <tr class="queue-row status-row-{{ ticket.status|lower }}">
+                <td class="ticket-id">#{{ ticket.id }}</td>
+                <td class="ticket-info-cell">
+                  <a href="{% url 'tickets:ticket_detail' ticket.pk %}" class="ticket-title-link">
+                    {{ ticket.nome }}
+                  </a>
+                  <p class="ticket-desc-snippet">{{ ticket.descricao|truncatechars:65 }}</p>
+                </td>
+                <td class="requester-cell">
+                  <div class="user-info">
+                    <strong>{{ ticket.user.username }}</strong>
+                    {% if ticket.user.email %}
+                      <small class="text-muted">{{ ticket.user.email }}</small>
+                    {% endif %}
+                  </div>
+                </td>
+                <td><span class="badge badge-category">{{ ticket.label }}</span></td>
+                <td>
+                  <span class="badge priority-{{ ticket.priority|lower }}">
+                    {{ ticket.get_priority_display }}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge status-{{ ticket.status|lower }}">
+                    {{ ticket.get_status_display }}
+                  </span>
+                </td>
+                <td class="text-muted">{{ ticket.created_at|date:"d/m/Y H:i" }}</td>
+                <td class="text-right action-cell">
+                  <a href="{% url 'tickets:ticket_detail' ticket.pk %}" class="btn btn-small btn-triage">
+                    Tratar / Resolver →
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      {% if paginator.num_pages > 1 %}
+        <div class="pagination-wrapper">
+          <div class="pagination-info">
+            Mostrando chamados {{ page_obj.start_index }} - {{ page_obj.end_index }} de {{ paginator.count }}
+          </div>
+          <div class="pagination-controls">
+            {% if page_obj.has_previous %}
+              <a href="?page=1{% if preserved_query %}&{{ preserved_query }}{% endif %}" class="btn btn-page" title="Primeira página">« Primeira</a>
+              <a href="?page={{ page_obj.previous_page_number }}{% if preserved_query %}&{{ preserved_query }}{% endif %}" class="btn btn-page">‹ Anterior</a>
+            {% endif %}
+
+            <span class="page-current">
+              Página <strong>{{ page_obj.number }}</strong> de {{ paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+              <a href="?page={{ page_obj.next_page_number }}{% if preserved_query %}&{{ preserved_query }}{% endif %}" class="btn btn-page">Próxima ›</a>
+              <a href="?page={{ paginator.num_pages }}{% if preserved_query %}&{{ preserved_query }}{% endif %}" class="btn btn-page" title="Última página">Última »</a>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">🎉</div>
+        <h3>Nenhum chamado pendente nesta fila!</h3>
+        <p>Não foram encontrados chamados com os filtros atuais.</p>
+        <a href="{% url 'tickets:admin_ticket_queue' %}?queue=all" class="btn btn-secondary">Ver todos os chamados</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

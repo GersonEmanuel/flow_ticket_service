@@ -1,11 +1,268 @@
 {% extends 'base/base.html' %}
 
-{% block title %}Detalhes do Chamado{% endblock %}
+{% block title %}Chamado #{{ ticket.id }} - {{ ticket.nome }}{% endblock %}
 
 {% block content %}
-  <div class="card">
-    <h1>{{ ticket.nome }}</h1>
-    <p><strong>Descrição:</strong> {{ ticket.descricao }}</p>
-    <p><strong>Usuário:</strong> {{ ticket.user }}</p>
+<div class="ticket-detail-page">
+  <!-- Top Navigation & Breadcrumb -->
+  <div class="detail-nav">
+    {% if is_admin %}
+      <a href="{% url 'tickets:admin_ticket_queue' %}" class="back-link">← Voltar para a Fila de Resolução</a>
+    {% else %}
+      <a href="{% url 'tickets:tickets_list' %}" class="back-link">← Voltar para Meus Chamados</a>
+    {% endif %}
   </div>
+
+  <!-- Hero Header -->
+  <div class="card ticket-hero-card">
+    <div class="ticket-hero-top">
+      <div class="ticket-badge-group">
+        <span class="badge badge-id">#{{ ticket.id }}</span>
+        <span class="badge badge-category">{{ ticket.label }}</span>
+        <span class="badge priority-{{ ticket.priority|lower }}">Prioridade: {{ ticket.get_priority_display }}</span>
+        <span class="badge status-{{ ticket.status|lower }} status-large">{{ ticket.get_status_display }}</span>
+      </div>
+      <div class="ticket-date-meta">
+        Aberto em {{ ticket.created_at|date:"d/m/Y \à\s H:i" }}
+      </div>
+    </div>
+    <h1 class="ticket-title">{{ ticket.nome }}</h1>
+  </div>
+
+  <div class="ticket-layout">
+    <!-- Left Column: Details & Resolution Notes -->
+    <div class="ticket-main-col">
+      <!-- Description Section -->
+      <div class="card">
+        <div class="panel-heading">
+          <h2>Descrição da Solicitação</h2>
+          <span class="panel-mark" aria-hidden="true">📝</span>
+        </div>
+        <div class="ticket-description-box">
+          <p>{{ ticket.descricao|linebreaks }}</p>
+        </div>
+      </div>
+
+      <!-- Resolution Notes (if any) -->
+      {% if ticket.resolution_notes %}
+        <div class="card resolution-notes-card">
+          <div class="panel-heading">
+            <h2>Histórico de Resolução & Apontamentos</h2>
+            <span class="panel-mark" aria-hidden="true">📋</span>
+          </div>
+          <div class="resolution-notes-content">
+            {{ ticket.resolution_notes|linebreaks }}
+          </div>
+          {% if ticket.resolved_at %}
+            <div class="resolution-meta-footer">
+              {% if ticket.resolved_by %}
+                <span>Resolvido por <strong>@{{ ticket.resolved_by.username }}</strong></span>
+              {% endif %}
+              <span>em {{ ticket.resolved_at|date:"d/m/Y \à\s H:i" }}</span>
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <!-- Admin Actions / Resolution Panel -->
+      {% if is_admin %}
+        <div class="card admin-action-card">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">Ações do Administrador</span>
+              <h2>Gestão e Resolução do Chamado</h2>
+            </div>
+            <span class="panel-mark" aria-hidden="true">⚙️</span>
+          </div>
+
+          <!-- Status Indicator -->
+          <div class="current-status-banner status-banner-{{ ticket.status|lower }}">
+            Status Atual: <strong>{{ ticket.get_status_display }}</strong>
+            {% if ticket.status == 'PENDING' %}
+              — Chamado aguardando triagem e atendimento.
+            {% elif ticket.status == 'IN_PROGRESS' %}
+              — Chamado em atendimento pela equipe técnica.
+            {% elif ticket.status == 'RESOLVED' %}
+              — Chamado com resolução aplicada. Pode ser fechado em definitivo ou reaberto.
+            {% elif ticket.status == 'CLOSED' %}
+              — Chamado finalizado e encerrado no sistema.
+            {% endif %}
+          </div>
+
+          <div class="admin-forms-stack">
+            <!-- Resolve Form (if actionable or pending/in_progress) -->
+            {% if ticket.can_be_resolved %}
+              <div class="action-box action-resolve">
+                <h3>Resolver Chamado</h3>
+                <p class="text-muted">Descreva a solução adotada para marcar este chamado como resolvido.</p>
+                <form method="post" action="{% url 'tickets:resolve_ticket' ticket.pk %}">
+                  {% csrf_token %}
+                  <div class="form-group">
+                    <label for="resolve_notes">Notas de Resolução:</label>
+                    <textarea
+                      id="resolve_notes"
+                      name="resolution_notes"
+                      rows="3"
+                      placeholder="Ex: Roteador reiniciado e sinal restabelecido no local..."
+                      required
+                    ></textarea>
+                  </div>
+                  <button type="submit" class="btn btn-resolve">
+                    ✓ Confirmar Resolução
+                  </button>
+                </form>
+              </div>
+            {% endif %}
+
+            <!-- Close Form (if not closed) -->
+            {% if ticket.can_be_closed %}
+              <div class="action-box action-close">
+                <h3>Encerrar / Fechar Chamado</h3>
+                <p class="text-muted">Finaliza este chamado no fluxo operacional.</p>
+                <form method="post" action="{% url 'tickets:close_ticket' ticket.pk %}">
+                  {% csrf_token %}
+                  <div class="form-group">
+                    <label for="close_notes">Observações de encerramento (opcional):</label>
+                    <textarea
+                      id="close_notes"
+                      name="resolution_notes"
+                      rows="2"
+                      placeholder="Ex: Atendimento validado junto ao solicitante..."
+                    ></textarea>
+                  </div>
+                  <button type="submit" class="btn btn-close" onclick="return confirm('Deseja realmente fechar este chamado?');">
+                    🔒 Fechar Chamado
+                  </button>
+                </form>
+              </div>
+            {% endif %}
+
+            <!-- Reopen Form (if resolved or closed) -->
+            {% if ticket.status == 'RESOLVED' or ticket.status == 'CLOSED' %}
+              <div class="action-box action-reopen">
+                <h3>Reabrir Chamado</h3>
+                <p class="text-muted">Se o problema persistir ou necessitar de novas intervenções, reabra o chamado.</p>
+                <form method="post" action="{% url 'tickets:reopen_ticket' ticket.pk %}">
+                  {% csrf_token %}
+                  <div class="form-group">
+                    <label for="reopen_reason">Motivo da reabertura:</label>
+                    <input
+                      type="text"
+                      id="reopen_reason"
+                      name="reason"
+                      placeholder="Ex: O problema voltou a ocorrer após 2 horas..."
+                      required
+                    >
+                  </div>
+                  <button type="submit" class="btn btn-secondary">
+                    ↺ Reabrir Chamado
+                  </button>
+                </form>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      {% else %}
+        <!-- User Status Overview (Read Only) -->
+        <div class="card user-status-card">
+          <div class="panel-heading">
+            <h2>Status do seu Chamado</h2>
+            <span class="panel-mark" aria-hidden="true">ℹ️</span>
+          </div>
+          <div class="user-status-body">
+            {% if ticket.status == 'PENDING' %}
+              <p>⏳ <strong>Chamado registrado:</strong> Sua solicitação foi recebida e está aguardando atendimento por nossa equipe.</p>
+            {% elif ticket.status == 'IN_PROGRESS' %}
+              <p>🔧 <strong>Em atendimento:</strong> A equipe técnica está trabalhando na resolução deste chamado.</p>
+            {% elif ticket.status == 'RESOLVED' %}
+              <p>✅ <strong>Chamado resolvido:</strong> A equipe concluiu a resolução deste chamado. Confira as notas acima.</p>
+            {% elif ticket.status == 'CLOSED' %}
+              <p>🔒 <strong>Chamado fechado:</strong> Este chamado foi finalizado e arquivado.</p>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Right Column: Requester & Metadata Sidebar -->
+    <div class="ticket-sidebar-col">
+      <!-- Requester Card -->
+      <div class="card sidebar-card">
+        <div class="panel-heading">
+          <h3>Dados do Solicitante</h3>
+          <span class="panel-mark" aria-hidden="true">👤</span>
+        </div>
+        <dl class="profile-details">
+          <div class="detail-item">
+            <dt>Nome / Usuário</dt>
+            <dd>{{ ticket.user.get_full_name|default:ticket.user.username }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>E-mail</dt>
+            <dd>{{ ticket.user.email|default:'Não informado' }}</dd>
+          </div>
+          {% if requester_profile %}
+            <div class="detail-item">
+              <dt>Localização</dt>
+              <dd>{{ requester_profile.location|default:'Não informado' }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Unidade (Lote / Andar / Área)</dt>
+              <dd>
+                Lote {{ requester_profile.lote|default:'-' }} |
+                Andar {{ requester_profile.andar|default:'-' }} |
+                {{ requester_profile.area|default:'-' }}
+              </dd>
+            </div>
+          {% endif %}
+        </dl>
+      </div>
+
+      <!-- Lifecycle Timeline Card -->
+      <div class="card sidebar-card">
+        <div class="panel-heading">
+          <h3>Linha do Tempo</h3>
+          <span class="panel-mark" aria-hidden="true">⏱️</span>
+        </div>
+        <ul class="timeline-list">
+          <li class="timeline-item active">
+            <span class="timeline-marker"></span>
+            <div class="timeline-content">
+              <strong>Criado</strong>
+              <small>{{ ticket.created_at|date:"d/m/Y H:i" }}</small>
+            </div>
+          </li>
+          <li class="timeline-item {% if ticket.status != 'PENDING' %}active{% endif %}">
+            <span class="timeline-marker"></span>
+            <div class="timeline-content">
+              <strong>Última Atualização</strong>
+              <small>{{ ticket.updated_at|date:"d/m/Y H:i" }}</small>
+            </div>
+          </li>
+          {% if ticket.resolved_at %}
+            <li class="timeline-item active">
+              <span class="timeline-marker marker-success"></span>
+              <div class="timeline-content">
+                <strong>Resolvido</strong>
+                <small>{{ ticket.resolved_at|date:"d/m/Y H:i" }}</small>
+                {% if ticket.resolved_by %}
+                  <small>por @{{ ticket.resolved_by.username }}</small>
+                {% endif %}
+              </div>
+            </li>
+          {% endif %}
+          {% if ticket.closed_at %}
+            <li class="timeline-item active">
+              <span class="timeline-marker marker-muted"></span>
+              <div class="timeline-content">
+                <strong>Fechado</strong>
+                <small>{{ ticket.closed_at|date:"d/m/Y H:i" }}</small>
+              </div>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}

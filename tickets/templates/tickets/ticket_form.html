@@ -1,15 +1,65 @@
 {% extends 'base/base.html' %}
 
-{% block title %}Novo Chamado{% endblock %}
+{% block title %}Abrir Novo Chamado | Ticket Service{% endblock %}
 
 {% block content %}
-  <div class="card">
-    <h1>Novo Chamado</h1>
+<div class="ticket-form-page">
+  <div class="detail-nav">
+    <a href="{% url 'tickets:tickets_list' %}" class="back-link">← Voltar para Meus Chamados</a>
+  </div>
 
-    <form method="post">
+  <div class="card ticket-form-card">
+    <div class="panel-heading">
+      <div>
+        <span class="eyebrow">Abertura de Chamado</span>
+        <h1>Novo Chamado de Suporte</h1>
+        <p class="section-subtitle">Preencha as informações abaixo para acionar a equipe responsável.</p>
+      </div>
+      <span class="panel-mark" aria-hidden="true">🎫</span>
+    </div>
+
+    <form method="post" class="styled-ticket-form">
       {% csrf_token %}
-      {{ form.as_p }}
-      <button type="submit" class="btn">Salvar</button>
+      
+      {% if form.errors %}
+        <div class="form-errors">
+          <p><strong>Por favor, corrija os erros abaixo:</strong></p>
+          {{ form.errors }}
+        </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label for="{{ form.nome.id_for_label }}">{{ form.nome.label }}:</label>
+        {{ form.nome }}
+        {% if form.nome.help_text %}
+          <small class="help-text">{{ form.nome.help_text }}</small>
+        {% endif %}
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="{{ form.label.id_for_label }}">{{ form.label.label }}:</label>
+          {{ form.label }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.priority.id_for_label }}">{{ form.priority.label }}:</label>
+          {{ form.priority }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.descricao.id_for_label }}">{{ form.descricao.label }}:</label>
+        {{ form.descricao }}
+        {% if form.descricao.help_text %}
+          <small class="help-text">{{ form.descricao.help_text }}</small>
+        {% endif %}
+      </div>
+
+      <div class="form-actions-bar">
+        <button type="submit" class="btn btn-primary">Abrir Chamado</button>
+        <a href="{% url 'tickets:tickets_list' %}" class="btn btn-secondary">Cancelar</a>
+      </div>
     </form>
   </div>
+</div>
 {% endblock %}
