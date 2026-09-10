@@ -154,9 +154,9 @@
           <tbody>
             {% for ticket in tickets %}
               <tr class="queue-row status-row-{{ ticket.status|lower }}">
-                <td class="ticket-id">#{{ ticket.id }}</td>
+                <td class="ticket-id">#{{ ticket.public_id }}</td>
                 <td class="ticket-info-cell">
-                  <a href="{% url 'tickets:ticket_detail' ticket.pk %}" class="ticket-title-link">
+                  <a href="{% url 'tickets:ticket_detail' ticket.public_id %}" class="ticket-title-link">
                     {{ ticket.nome }}
                   </a>
                   <p class="ticket-desc-snippet">{{ ticket.descricao|truncatechars:65 }}</p>
@@ -182,7 +182,7 @@
                 </td>
                 <td class="text-muted">{{ ticket.created_at|date:"d/m/Y H:i" }}</td>
                 <td class="text-right action-cell">
-                  <a href="{% url 'tickets:ticket_detail' ticket.pk %}" class="btn btn-small btn-triage">
+                  <a href="{% url 'tickets:ticket_detail' ticket.public_id %}" class="btn btn-small btn-triage">
                     Tratar / Resolver →
                   </a>
                 </td>

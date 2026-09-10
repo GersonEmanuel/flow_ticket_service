@@ -51,8 +51,8 @@ def create_ticket_view(request):
             user_ticket = form.save(commit=False)
             user_ticket.user = request.user
             user_ticket.save()
-            messages.success(request, f"Chamado #{user_ticket.id} criado com sucesso!")
-            return redirect("tickets:ticket_detail", pk=user_ticket.pk)
+            messages.success(request, f"Chamado #{user_ticket.public_id} criado com sucesso!")
+            return redirect("tickets:ticket_detail", public_id=user_ticket.public_id)
     else:
         form = TicketForms()
 
@@ -60,15 +60,16 @@ def create_ticket_view(request):
 
 
 @login_required
-def ticket_detail(request, pk):
+def ticket_detail(request, public_id):
     """
     Detailed view for a single ticket.
     Accessible only to the creator of the ticket and authorized administrators.
     Admins can resolve or close the ticket directly from this view.
     """
+    ticket = Ticket.objects.get_ticket_by_public_id(public_id)
     ticket = get_object_or_404(
         Ticket.objects.select_related("user", "assigned_to", "resolved_by"),
-        pk=pk,
+        pk=ticket.pk,
     )
 
     is_admin = is_admin_user(request.user)
@@ -152,56 +153,56 @@ def admin_ticket_queue(request):
 
 @login_required
 @require_POST
-def resolve_ticket_view(request, pk):
+def resolve_ticket_view(request, public_id):
     """Admin action to mark a ticket as resolved."""
     if not is_admin_user(request.user):
         raise PermissionDenied("Apenas administradores podem resolver chamados.")
 
-    ticket = get_object_or_404(Ticket, pk=pk)
+    ticket = get_object_or_404(Ticket, public_id=public_id)
     notes = request.POST.get("resolution_notes", "").strip()
 
     resolve_ticket(ticket, request.user, resolution_notes=notes)
-    messages.success(request, f"Chamado #{ticket.id} foi marcado como Resolvido com sucesso!")
+    messages.success(request, f"Chamado #{ticket.public_id} foi marcado como Resolvido com sucesso!")
 
     next_url = request.POST.get("next") or request.GET.get("next")
     if next_url:
         return redirect(next_url)
-    return redirect("tickets:ticket_detail", pk=ticket.pk)
+    return redirect("tickets:ticket_detail", public_id=ticket.public_id)
 
 
 @login_required
 @require_POST
-def close_ticket_view(request, pk):
+def close_ticket_view(request, public_id):
     """Admin action to close a ticket."""
     if not is_admin_user(request.user):
         raise PermissionDenied("Apenas administradores podem fechar chamados.")
 
-    ticket = get_object_or_404(Ticket, pk=pk)
+    ticket = get_object_or_404(Ticket, public_id=public_id)
     notes = request.POST.get("resolution_notes", "").strip()
 
     close_ticket(ticket, request.user, resolution_notes=notes)
-    messages.success(request, f"Chamado #{ticket.id} foi fechado com sucesso!")
+    messages.success(request, f"Chamado #{ticket.public_id} foi fechado com sucesso!")
 
     next_url = request.POST.get("next") or request.GET.get("next")
     if next_url:
         return redirect(next_url)
-    return redirect("tickets:ticket_detail", pk=ticket.pk)
+    return redirect("tickets:ticket_detail", public_id=ticket.public_id)
 
 
 @login_required
 @require_POST
-def reopen_ticket_view(request, pk):
+def reopen_ticket_view(request, public_id):
     """Admin action to reopen a ticket."""
     if not is_admin_user(request.user):
         raise PermissionDenied("Apenas administradores podem reabrir chamados.")
 
-    ticket = get_object_or_404(Ticket, pk=pk)
+    ticket = get_object_or_404(Ticket, public_id=public_id)
     reason = request.POST.get("reason", "").strip()
 
     reopen_ticket(ticket, request.user, reason=reason)
-    messages.info(request, f"Chamado #{ticket.id} foi reaberto e está com status Pendente.")
+    messages.info(request, f"Chamado #{ticket.public_id} foi reaberto e está com status Pendente.")
 
     next_url = request.POST.get("next") or request.GET.get("next")
     if next_url:
         return redirect(next_url)
-    return redirect("tickets:ticket_detail", pk=ticket.pk)
+    return redirect("tickets:ticket_detail", public_id=ticket.public_id)

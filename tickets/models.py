@@ -1,11 +1,23 @@
+import uuid
+
 from django.contrib.auth import get_user_model
 from django.db import models
 from django.utils import timezone
 
 User = get_user_model()
 
+class TicketManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().select_related("user", "assigned_to", "resolved_by")
+
+    def get_ticket_by_public_id(self, public_id):
+        return self.get_queryset().get(public_id=public_id)
 
 class Ticket(models.Model):
+
+    objects = TicketManager()
+
+    
     class TicketType(models.TextChoices):
         INFRAESTRUTURA = "Infraestrutura", "Infraestrutura"
         SISTEMA = "Sistema", "Sistema"
@@ -25,6 +37,13 @@ class Ticket(models.Model):
 
 
     TICKET_TYPE_CHOICES = TicketType.choices
+
+    public_id = models.UUIDField(
+        default=uuid.uuid4, 
+        editable=False, 
+        unique=True, 
+        verbose_name="ID Público"
+    )
 
     label = models.CharField(
         max_length=20,

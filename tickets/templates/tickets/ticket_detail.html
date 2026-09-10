@@ -17,7 +17,7 @@
   <div class="card ticket-hero-card">
     <div class="ticket-hero-top">
       <div class="ticket-badge-group">
-        <span class="badge badge-id">#{{ ticket.id }}</span>
+        <span class="badge badge-id">#{{ ticket.public_id }}</span>
         <span class="badge badge-category">{{ ticket.label }}</span>
         <span class="badge priority-{{ ticket.priority|lower }}">Prioridade: {{ ticket.get_priority_display }}</span>
         <span class="badge status-{{ ticket.status|lower }} status-large">{{ ticket.get_status_display }}</span>
@@ -95,7 +95,7 @@
               <div class="action-box action-resolve">
                 <h3>Resolver Chamado</h3>
                 <p class="text-muted">Descreva a solução adotada para marcar este chamado como resolvido.</p>
-                <form method="post" action="{% url 'tickets:resolve_ticket' ticket.pk %}">
+                <form method="post" action="{% url 'tickets:resolve_ticket' ticket.public_id %}">
                   {% csrf_token %}
                   <div class="form-group">
                     <label for="resolve_notes">Notas de Resolução:</label>
@@ -119,7 +119,7 @@
               <div class="action-box action-close">
                 <h3>Encerrar / Fechar Chamado</h3>
                 <p class="text-muted">Finaliza este chamado no fluxo operacional.</p>
-                <form method="post" action="{% url 'tickets:close_ticket' ticket.pk %}">
+                <form method="post" action="{% url 'tickets:close_ticket' ticket.public_id %}">
                   {% csrf_token %}
                   <div class="form-group">
                     <label for="close_notes">Observações de encerramento (opcional):</label>
@@ -142,7 +142,7 @@
               <div class="action-box action-reopen">
                 <h3>Reabrir Chamado</h3>
                 <p class="text-muted">Se o problema persistir ou necessitar de novas intervenções, reabra o chamado.</p>
-                <form method="post" action="{% url 'tickets:reopen_ticket' ticket.pk %}">
+                <form method="post" action="{% url 'tickets:reopen_ticket' ticket.public_id %}">
                   {% csrf_token %}
                   <div class="form-group">
                     <label for="reopen_reason">Motivo da reabertura:</label>

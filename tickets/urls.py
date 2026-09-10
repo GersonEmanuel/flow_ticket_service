@@ -24,15 +24,15 @@ urlpatterns = [
     path("", ticket_list, name="tickets_list"),
     path("create/", create_ticket_view, name="create_ticket"),
     path("queue/", admin_ticket_queue, name="admin_ticket_queue"),
-    path("<int:pk>/", ticket_detail, name="ticket_detail"),
-    path("<int:pk>/resolve/", resolve_ticket_view, name="resolve_ticket"),
-    path("<int:pk>/close/", close_ticket_view, name="close_ticket"),
-    path("<int:pk>/reopen/", reopen_ticket_view, name="reopen_ticket"),
+    path("<uuid:public_id>/", ticket_detail, name="ticket_detail"),
+    path("<uuid:public_id>/resolve/", resolve_ticket_view, name="resolve_ticket"),
+    path("<uuid:public_id>/close/", close_ticket_view, name="close_ticket"),
+    path("<uuid:public_id>/reopen/", reopen_ticket_view, name="reopen_ticket"),
     
     # REST API endpoints
     path("api/admin/tickets/", api_admin_tickets, name="api_admin_tickets"),
-    path("api/tickets/<int:pk>/", api_ticket_detail, name="api_ticket_detail"),
-    path("api/tickets/<int:pk>/resolve/", api_resolve_ticket, name="api_resolve_ticket"),
-    path("api/tickets/<int:pk>/close/", api_close_ticket, name="api_close_ticket"),
-    path("api/tickets/<int:pk>/reopen/", api_reopen_ticket, name="api_reopen_ticket"),
+    path("api/tickets/<uuid:public_id>/", api_ticket_detail, name="api_ticket_detail"),
+    path("api/tickets/<uuid:public_id>/resolve/", api_resolve_ticket, name="api_resolve_ticket"),
+    path("api/tickets/<uuid:public_id>/close/", api_close_ticket, name="api_close_ticket"),
+    path("api/tickets/<uuid:public_id>/reopen/", api_reopen_ticket, name="api_reopen_ticket"),
 ]

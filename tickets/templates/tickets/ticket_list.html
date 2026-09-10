@@ -46,9 +46,9 @@
           <tbody>
             {% for ticket in tickets %}
               <tr>
-                <td class="ticket-id">#{{ ticket.id }}</td>
+                <td class="ticket-id">#{{ ticket.public_id | truncatechars:8 }}</td>
                 <td class="ticket-title-col">
-                  <a href="{% url 'tickets:ticket_detail' ticket.pk %}" class="ticket-title-link">
+                  <a href="{% url 'tickets:ticket_detail' ticket.public_id %}" class="ticket-title-link">
                     {{ ticket.nome }}
                   </a>
                 </td>
@@ -68,7 +68,7 @@
                 {% endif %}
                 <td class="text-muted">{{ ticket.created_at|date:"d/m/Y H:i" }}</td>
                 <td class="text-right">
-                  <a href="{% url 'tickets:ticket_detail' ticket.pk %}" class="btn-link">Ver detalhes →</a>
+                  <a href="{% url 'tickets:ticket_detail' ticket.public_id %}" class="btn-link">Ver detalhes →</a>
                 </td>
               </tr>
             {% endfor %}
