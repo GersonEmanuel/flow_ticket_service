@@ -16,6 +16,7 @@ Um sistema completo e robusto de gerenciamento de chamados de suporte, atendimen
 - [Endpoints da API REST](#-endpoints-da-api-rest)
 - [Arquitetura do Projeto](#-arquitetura-do-projeto)
 - [Diagramas da Arquitetura](#-diagramas-da-arquitetura)
+- [Requisitos Funcionais e Não Funcionais](#-requisitos-funcionais-e-não-funcionais)
 - [Guia de Instalação e Execução](#-guia-de-instalação-e-execução)
 - [Executando os Testes Automatizados](#-executando-os-testes-automatizados)
 - [Licença](#-licença)
@@ -244,6 +245,13 @@ plantuml -tsvg docs/diagrams/*.puml
 ```
 
 Também é possível colar qualquer arquivo `.puml` em uma instância do PlantUML ou em uma extensão PlantUML para VS Code.
+
+## 📋 Requisitos Funcionais e Não Funcionais
+
+A especificação de requisitos derivada da implementação atual está em
+[`docs/requirements.md`](docs/requirements.md). Ela documenta os atores,
+requisitos funcionais, requisitos não funcionais, modelo de estados do chamado e
+a rastreabilidade para os módulos e testes do projeto.
 
 ---
 
