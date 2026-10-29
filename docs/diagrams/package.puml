@@ -1,0 +1,70 @@
+@startuml
+title Flow Ticket Service - Package Diagram
+
+skinparam packageStyle rectangle
+skinparam componentStyle rectangle
+
+package "ticket_service" as Project {
+  [settings.py] as Settings
+  [root urls.py] as RootUrls
+  [wsgi.py / asgi.py] as Servers
+}
+
+package "tickets" as Tickets {
+  [models.py] as TicketModels
+  [forms.py] as TicketForms
+  [views.py] as TicketViews
+  [api_views.py] as ApiViews
+  [services.py] as TicketServices
+  [urls.py] as TicketUrls
+  [templates/tickets] as TicketTemplates
+}
+
+package "accounts" as Accounts {
+  [models.py] as AccountModels
+  [forms.py] as AccountForms
+  [views.py] as AccountViews
+  [signals.py] as AccountSignals
+  [urls.py] as AccountUrls
+  [templates/accounts] as AccountTemplates
+}
+
+package "Presentation" as Presentation {
+  [templates/base] as BaseTemplates
+  [static/css/styles.css] as Styles
+}
+
+database "Database" as DB
+component "Django Auth / allauth" as Auth
+component "HTTP clients" as Http
+
+RootUrls --> TicketUrls : includes /
+RootUrls --> AccountUrls : includes /profiles/
+RootUrls --> Auth : includes /accounts/
+Settings --> Auth : configures
+Servers --> Settings
+TicketUrls --> TicketViews
+TicketUrls --> ApiViews
+TicketViews --> TicketForms
+TicketViews --> TicketServices
+TicketViews --> TicketModels
+ApiViews --> TicketServices
+ApiViews --> TicketModels
+TicketViews --> TicketTemplates
+ApiViews <-- Http
+TicketServices --> TicketModels
+TicketModels --> DB
+TicketModels --> Auth : User FK
+AccountUrls --> AccountViews
+AccountViews --> AccountForms
+AccountViews --> AccountModels
+AccountViews --> AccountTemplates
+AccountSignals --> AccountModels : creates Profile
+AccountModels --> Auth : User OneToOne
+AccountModels --> DB
+TicketTemplates --> BaseTemplates
+AccountTemplates --> BaseTemplates
+BaseTemplates --> Styles
+TicketViews --> Auth : login_required
+AccountViews --> Auth : login_required
+@enduml

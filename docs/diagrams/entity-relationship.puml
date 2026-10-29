@@ -1,0 +1,48 @@
+@startuml
+title Flow Ticket Service - Entity Relationship Diagram
+
+hide circle
+skinparam linetype ortho
+
+entity "auth_user" as User {
+  * id : integer <<PK>>
+  --
+  username : varchar
+  email : varchar
+  is_staff : boolean
+  is_superuser : boolean
+}
+
+entity "accounts_profile" as Profile {
+  * id : integer <<PK>>
+  --
+  * user_id : integer <<FK, unique>>
+  location : varchar
+  lote : integer
+  area : varchar
+  andar : integer
+}
+
+entity "tickets_ticket" as Ticket {
+  * id : integer <<PK>>
+  --
+  * user_id : integer <<FK>>
+  label : varchar
+  nome : varchar
+  descricao : text
+  status : varchar
+  priority : varchar
+  assigned_to_id : integer <<FK, nullable>>
+  resolved_by_id : integer <<FK, nullable>>
+  resolution_notes : text
+  created_at : datetime
+  updated_at : datetime
+  resolved_at : datetime <<nullable>>
+  closed_at : datetime <<nullable>>
+}
+
+User ||--|| Profile : owns
+User ||--o{ Ticket : requests
+User |o--o{ Ticket : assigned_to
+User |o--o{ Ticket : resolved_by
+@enduml

@@ -1,0 +1,56 @@
+@startuml
+title Flow Ticket Service - Ticket Lifecycle Sequence
+
+actor "Morador" as Resident
+actor "Administrador" as Admin
+participant "Django Web/API" as App
+participant "Ticket Service" as Service
+database "Database" as DB
+
+== Abertura ==
+Resident -> App: POST /tickets/create/
+App -> App: Validar TicketForms
+App -> DB: Criar Ticket\n(status=PENDING)
+DB --> App: Ticket criado
+App --> Resident: Redirecionar para detalhe
+
+== Triagem ==
+Admin -> App: GET /tickets/queue/
+App -> Service: get_admin_tickets(filters, ordering, page)
+Service -> DB: Consultar PENDING/IN_PROGRESS
+DB --> Service: Página de chamados
+Service --> App: Chamados + paginação
+App --> Admin: Fila e métricas
+
+opt Atribuição
+  Admin -> App: Atribuir chamado
+  App -> Service: assign_ticket(ticket, admin, assignee)
+  Service -> DB: Salvar assigned_to\n(status=PENDING -> IN_PROGRESS)
+  DB --> Service: Ticket atualizado
+end
+
+== Resolução ==
+Admin -> App: POST /tickets/{id}/resolve/
+App -> Service: resolve_ticket(ticket, admin, notes)
+Service -> DB: Salvar RESOLVED,\nresolved_by, resolved_at, notes
+DB --> Service: Ticket resolvido
+Service --> App: Ticket atualizado
+App --> Admin: Mensagem de sucesso
+
+== Encerramento ou reabertura ==
+alt Validado pelo solicitante
+  Admin -> App: POST /tickets/{id}/close/
+  App -> Service: close_ticket(ticket, admin, notes)
+  Service -> DB: Salvar CLOSED e closed_at
+  DB --> Service: Ticket fechado
+  Service --> App: Ticket atualizado
+  App --> Admin: Confirmação
+else Problema persiste
+  Admin -> App: POST /tickets/{id}/reopen/
+  App -> Service: reopen_ticket(ticket, admin, reason)
+  Service -> DB: Salvar PENDING e limpar timestamps
+  DB --> Service: Ticket reaberto
+  Service --> App: Ticket atualizado
+  App --> Admin: Confirmação
+end
+@enduml

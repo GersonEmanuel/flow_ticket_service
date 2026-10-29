@@ -1,0 +1,66 @@
+@startuml
+title Flow Ticket Service - Use Case Diagram
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "Morador / Usuário" as Resident
+actor "Administrador / Atendente" as Admin
+actor "Sistema de Autenticação" as Auth
+actor "Cliente HTTP / Integração" as Client
+
+rectangle "Flow Ticket Service" {
+  usecase "Autenticar-se" as Login
+  usecase "Gerenciar perfil" as Profile
+  usecase "Criar chamado" as Create
+  usecase "Listar meus chamados" as ListMine
+  usecase "Consultar chamado" as View
+  usecase "Acompanhar status e notas" as Follow
+  usecase "Acessar fila administrativa" as Queue
+  usecase "Filtrar, ordenar e paginar chamados" as Filter
+  usecase "Atribuir chamado" as Assign
+  usecase "Resolver chamado" as Resolve
+  usecase "Fechar chamado" as Close
+  usecase "Reabrir chamado" as Reopen
+  usecase "Consultar métricas da fila" as Metrics
+  usecase "Consultar fila via API" as ApiQueue
+  usecase "Consultar detalhe via API" as ApiDetail
+  usecase "Executar ações via API" as ApiActions
+}
+
+Resident --> Login
+Resident --> Profile
+Resident --> Create
+Resident --> ListMine
+Resident --> View
+Resident --> Follow
+Admin --> Login
+Admin --> Profile
+Admin --> Create
+Admin --> Queue
+Admin --> View
+Admin --> Assign
+Admin --> Resolve
+Admin --> Close
+Admin --> Reopen
+Admin --> Metrics
+Client --> ApiQueue
+Client --> ApiDetail
+Client --> ApiActions
+Login --> Auth
+Create .> Login : <<include>>
+ListMine .> Login : <<include>>
+View .> Login : <<include>>
+Queue .> Login : <<include>>
+Queue .> Filter : <<include>>
+Queue .> Metrics : <<include>>
+Resolve .> Queue : <<extend>>
+Close .> Queue : <<extend>>
+Reopen .> Queue : <<extend>>
+ApiQueue .> Queue : <<include>>
+ApiDetail .> View : <<include>>
+ApiActions .> Resolve : <<include>>
+ApiActions .> Close : <<include>>
+ApiActions .> Reopen : <<include>>
+@enduml

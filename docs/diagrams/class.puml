@@ -1,0 +1,107 @@
+@startuml
+title Flow Ticket Service - Class Diagram
+
+skinparam classAttributeIconSize 0
+
+class User <<Django Auth>> {
+  +id: int
+  +username: str
+  +email: str
+  +is_staff: bool
+  +is_superuser: bool
+}
+
+class Profile {
+  +user: User
+  +location: str
+  +lote: int
+  +area: str
+  +andar: int
+  +get_absolute_url()
+}
+
+class Ticket {
+  +id: int
+  +label: TicketType
+  +nome: str
+  +user: User
+  +descricao: text
+  +status: Status
+  +priority: Priority
+  +assigned_to: User
+  +resolved_by: User
+  +resolution_notes: text
+  +created_at: datetime
+  +updated_at: datetime
+  +resolved_at: datetime
+  +closed_at: datetime
+  +is_actionable: bool
+  +can_be_resolved: bool
+  +can_be_closed: bool
+}
+
+enum TicketType {
+  INFRAESTRUTURA
+  SISTEMA
+  OUTROS
+}
+
+enum Status {
+  PENDING
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+class TicketService {
+  +is_admin_user(user)
+  +get_queue_metrics()
+  +get_admin_tickets(filters, ordering, page, page_size)
+  +resolve_ticket(ticket, admin_user, resolution_notes)
+  +close_ticket(ticket, admin_user, resolution_notes)
+  +reopen_ticket(ticket, admin_user, reason)
+  +assign_ticket(ticket, admin_user, assignee)
+}
+
+class TicketForms {
+  +TicketForms
+  +TicketResolutionForm
+  +TicketFilterForm
+}
+
+class TicketViews {
+  +ticket_list(request)
+  +create_ticket_view(request)
+  +ticket_detail(request, pk)
+  +admin_ticket_queue(request)
+}
+
+class ApiViews {
+  +api_admin_tickets(request)
+  +api_ticket_detail(request, pk)
+  +api_resolve_ticket(request, pk)
+  +api_close_ticket(request, pk)
+  +api_reopen_ticket(request, pk)
+}
+
+User "1" -- "1" Profile : profile
+User "1" -- "0..*" Ticket : creates
+User "1" <-- "0..*" Ticket : assigned_to
+User "1" <-- "0..*" Ticket : resolved_by
+Ticket --> TicketType
+Ticket --> Status
+Ticket --> Priority
+TicketViews --> TicketForms
+TicketViews --> TicketService
+TicketViews --> Ticket
+ApiViews --> TicketService
+ApiViews --> Ticket
+TicketService --> Ticket
+@enduml

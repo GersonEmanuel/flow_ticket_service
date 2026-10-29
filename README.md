@@ -15,6 +15,7 @@ Um sistema completo e robusto de gerenciamento de chamados de suporte, atendimen
   - [4. Segurança & Controle de Acesso (RBAC)](#4-segurança--controle-de-acesso-rbac)
 - [Endpoints da API REST](#-endpoints-da-api-rest)
 - [Arquitetura do Projeto](#-arquitetura-do-projeto)
+- [Diagramas da Arquitetura](#-diagramas-da-arquitetura)
 - [Guia de Instalação e Execução](#-guia-de-instalação-e-execução)
 - [Executando os Testes Automatizados](#-executando-os-testes-automatizados)
 - [Licença](#-licença)
@@ -219,6 +220,30 @@ flow_ticket_service/
 ├── manage.py
 └── requirements.txt
 ```
+
+## 📐 Diagramas da Arquitetura
+
+Os diagramas abaixo foram derivados dos modelos, serviços, views e rotas atuais do projeto. Os arquivos `.puml` são as fontes PlantUML editáveis:
+
+| Diagrama | Fonte PlantUML | Objetivo |
+| :--- | :--- | :--- |
+| **Casos de uso** | [`use-case.puml`](docs/diagrams/use-case.puml) | Interações de moradores, administradores e integrações |
+| **Pacotes** | [`package.puml`](docs/diagrams/package.puml) | Organização dos apps Django e dependências entre camadas |
+| **Sequência** | [`sequence-ticket-lifecycle.puml`](docs/diagrams/sequence-ticket-lifecycle.puml) | Abertura, triagem, resolução, fechamento e reabertura |
+| **Classes** | [`class.puml`](docs/diagrams/class.puml) | Entidades de domínio e serviços principais |
+| **Entidade-Relacionamento** | [`entity-relationship.puml`](docs/diagrams/entity-relationship.puml) | Relacionamentos persistidos entre usuários, perfis e chamados |
+| **Atividades** | [`activity-ticket-lifecycle.puml`](docs/diagrams/activity-ticket-lifecycle.puml) | Fluxo decisório do ciclo de vida de um chamado |
+
+### Renderização dos arquivos PlantUML
+
+Com o PlantUML instalado, gere PNGs ou SVGs a partir da raiz do projeto:
+
+```bash
+plantuml -tpng docs/diagrams/*.puml
+plantuml -tsvg docs/diagrams/*.puml
+```
+
+Também é possível colar qualquer arquivo `.puml` em uma instância do PlantUML ou em uma extensão PlantUML para VS Code.
 
 ---
 
