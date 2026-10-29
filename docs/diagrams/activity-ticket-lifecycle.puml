@@ -1,0 +1,51 @@
+@startuml
+title Flow Ticket Service - Ticket Lifecycle Activity
+
+start
+:Usuário autentica-se;
+:Preenche título, categoria,\nprioridade e descrição;
+:Submete formulário;
+
+if (Dados válidos?) then (sim)
+  :Criar Ticket;
+  :Status = PENDING;
+else (não)
+  :Exibir erros de validação;
+  stop
+endif
+
+:Disponibilizar na fila administrativa;
+
+if (Administrador assume o chamado?) then (sim)
+  :Atribuir atendente;
+  :Status = IN_PROGRESS;
+else (não)
+  :Manter na fila de pendentes;
+endif
+
+:Analisar e executar atendimento;
+
+if (Solução encontrada?) then (sim)
+  :Registrar notas de resolução;
+  :Status = RESOLVED;
+  :Registrar resolved_by e resolved_at;
+else (não)
+  :Registrar tentativa ou orientação;
+  :Manter / retornar para PENDING;
+  stop
+endif
+
+if (Solicitante valida a solução?) then (sim)
+  :Registrar notas de fechamento;
+  :Status = CLOSED;
+  :Registrar closed_at;
+  stop
+else (não)
+  :Registrar motivo da reabertura;
+  :Limpar resolved_at e closed_at;
+  :Status = PENDING;
+  :Retornar para a fila administrativa;
+endif
+
+stop
+@enduml
