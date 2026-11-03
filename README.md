@@ -283,7 +283,13 @@ Crie um arquivo `.env` na raiz do projeto (caso necessário):
 ```env
 DEBUG=True
 SECRET_KEY=sua-chave-secreta-aqui
+ALLOWED_HOSTS=localhost,127.0.0.1
+EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
 ```
+
+Em ambientes que não sejam de desenvolvimento, defina `DEBUG=False`,
+`SECRET_KEY` e `ALLOWED_HOSTS` explicitamente. A aplicação falha ao iniciar
+quando essas configurações obrigatórias não estão presentes.
 
 ### 5. Aplicar as migrações do banco de dados
 ```bash
